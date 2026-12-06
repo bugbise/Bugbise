@@ -19,28 +19,30 @@ The application uses **MySQL/TiDB + Drizzle + tRPC** for its database and API st
 
 ## Local development
 
+The repository is organized as npm workspaces (`frontend/`, `backend/`) with shared types/constants in `shared/`.
+
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
-The dev server runs on port 3000. Use the generated preview URL from the project environment.
+- **Frontend (Vite):** http://localhost:5173/ (proxies `/api` and `/manus-storage` to backend)
+- **Backend (Express + tRPC):** http://localhost:3000/
 
 ## Database
 
-The project uses the provisioned `DATABASE_URL` environment variable.
+The project uses the optional `DATABASE_URL` environment variable (falling back to in-memory storage in local development when unset).
 
 ```bash
-pnpm drizzle-kit generate
-pnpm db:push
+npm run db:push
 ```
 
-The checked-in schema is in `drizzle/schema.ts`. The current database includes tables for users, leads, services, products, projects, testimonials, blog posts, media, settings and audit logs.
+The checked-in schema is in `backend/drizzle/schema.ts`. The current database includes tables for users, leads, services, products, projects, testimonials, blog posts, media, settings and audit logs.
 
 To seed demo content after a fresh database setup:
 
 ```bash
-pnpm tsx server/seed.ts
+npm run seed
 ```
 
 The seed is idempotent: each content group is inserted only when its table is empty.
@@ -81,4 +83,4 @@ BUGBISE is intentionally presented as one company with two connected powers:
 - **Growth:** Build your brand. Grow your business.
 - **Innovation:** Turn ideas into products.
 
-The logo treatment in this build is a minimal text lockup because no separate logo image was present in the uploaded assets. Replace the small brand mark in `Brand` components with the official BUGBISE logo asset when it is provided; do not redesign the identity.
+The official BUGBISE emblem and wordmark assets (light, dark, horizontal nav, stacked, favicon and OG card) are stored in `frontend/public/` and rendered via `frontend/src/components/BrandLogo.tsx`.

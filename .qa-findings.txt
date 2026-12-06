@@ -1,0 +1,30 @@
+Visual QA pass 1 (desktop full-page, 1280px):
+- Home renders as a premium black/white/gold editorial layout with a clear BUGBISE header, Growth mode hero, service grid, portfolio, products, about, journal and contact sections.
+- /work renders category filters and a two-column project grid with case study links.
+- /products renders three product cards with status labels LIVE/BETA/COMING SOON.
+- /blog renders search field and three editorial cards.
+- /admin initially showed the expected auth loading state in the screenshot capture; route is protected by useAuth and role checks.
+- No visual overflow or broken-image placeholders were observed in the captured desktop views.
+Visual QA pass 2 (mobile 390x844):
+- Home hero fits cleanly on mobile with readable headline, stacked CTAs and visible menu icon; no horizontal overflow observed.
+- /work filter controls wrap into multiple rows without clipping.
+- /products hero copy and first card render within viewport; cards remain touch-friendly.
+- Public page header remains consistent and back-to-home navigation is visible.
+Premium polish pass (desktop full-page):
+- Official BUGBISE logo now renders in the dark-background white/gold variant on home, inner pages and admin sidebar.
+- Trust signal bar, four-step BUGBISE method and gold testimonial band create clearer decision support without making the page feel crowded.
+- Home remains visually coherent: new sections use the same black/white/gold system, strong typography and restrained borders.
+- /work and /products keep the new logo lockup and continue to render cleanly.
+- Build, typecheck and tests passed after the additions.
+Premium polish pass (mobile 390px):
+- Official logo remains visible and readable in the compact header without crowding the menu button.
+- Home hero, stacked CTAs and first trust signal remain within the mobile viewport.
+- /work header, title and wrapping filter buttons remain usable without horizontal overflow.
+Light-theme refresh QA: The warm grey-white canvas now replaces the previous dark background on home and inner pages. Panel borders use black/soft charcoal tones and surfaces blend into the page rather than reading as heavy boxes. The authentic black/gold logo is readable on the light header. Product imagery was initially washed out by the old screen blend mode; switching to multiply and increasing opacity restored crisp detail on mobile. Body copy contrast was also raised for readability.
+Navigation/button refresh QA: The mobile home now shows the Growth/Innovation control as a lightweight text switch with a gold underline active state. Hero CTAs are no longer rectangular boxes; they are clean text + arrow links with gold/charcoal underlines. The airy grey-white canvas remains intact and the menu trigger is unobstructed.
+Mobile menu/CTA fix QA: Hero actions now render as visible rounded pill buttons—gold primary and white/grey outlined secondary—with enough contrast and touch area. The previous invisible dark overlay has been changed to a light grey menu panel with black text and a soft shadow; the code path is tied to the existing mobile menu open state. Build and tests pass.
+Interaction QA: Browser DOM inspection confirms the hero CTAs are real anchors with #contact/#work targets, the contact/work sections exist, and Growth/Innovation are real buttons. The hero CTA click was invoked in-browser and completed smooth scroll to the contact section. Navigation now uses explicit scrollIntoView handlers, closes the mobile menu before scrolling, and uses a consistent lg breakpoint for desktop nav vs mobile menu. Innovation Labs correctly maps to the existing Journal section id.
+Animated mode slider QA: Growth/Innovation now uses a spring-animated gold thumb inside a compact pill control, supports tap and horizontal pointer swipe, and has explicit pressed states. Hero content uses directional slide + blur transitions on mode change. Mobile menu navigation animates when the mode changes. Browser interaction test confirmed clicking Innovation updates the nav to Technology/AI/Solutions/Products/Labs/Contact and hero to “TURN IDEAS INTO PRODUCTS.” Typecheck, tests and production build pass.
+Reference navbar QA: Desktop now shows a floating dark pill navbar with white navigation, authentic white/gold logo, gold underlined Talk action and a glowing gold Growth/Innovation slider matching the reference direction. Mobile shows the same dark floating pill treatment with logo and accessible menu trigger; the mode slider remains available inside the animated dark mobile menu. Typecheck, tests and build pass.
+Mobile switch visibility QA: Growth/Innovation is now visible directly inside the black floating navbar between the BUGBISE logo and menu icon; users no longer need to open the menu to switch modes. The gold active thumb and glow remain readable at 390px, and hero/layout remain unobstructed. Check, tests and build pass.
+SEO QA: Production build includes exactly one canonical tag, one Open Graph title tag, one Twitter card tag and one Organization JSON-LD block in the generated homepage HTML. Live /work navigation updates the document title to “Selected Work & Case Studies | BUGBISE” and exposes the case-study content with crawlable semantic headings and image alt text. Sitemap now covers public list/detail routes; robots excludes /admin and /api/.

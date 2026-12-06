@@ -1,0 +1,35 @@
+{
+  "name": "bugbise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c yellow,cyan \"npm run dev --workspace=backend\" \"npm run dev --workspace=frontend\"",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=frontend && npm run build --workspace=backend",
+    "start": "npm run start --workspace=backend",
+    "check": "npm run check --workspace=backend && npm run check --workspace=frontend",
+    "test": "npm run test --workspace=backend",
+    "db:push": "npm run db:push --workspace=backend",
+    "seed": "npm run seed --workspace=backend",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "lightningcss": "npm:lightningcss-wasm@^1.33.0",
+    "prettier": "^3.6.2",
+    "rollup": "npm:@rollup/wasm-node@^4.70.0",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.70.0",
+    "lightningcss": "npm:lightningcss-wasm@1.33.0"
+  }
+}
