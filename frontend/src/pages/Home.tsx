@@ -1,10 +1,11 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Check, Menu, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "wouter";
-import { preloadSubmitLead, submitLead } from "@/lib/submitLead";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 import { AnimatedBackdrop } from "@/components/AnimatedBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
-import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { ThemeToggle } from "@/contexts/ThemeContext";
 import {
   getModeServices,
@@ -78,14 +79,10 @@ function ModeSwitch({
         startX.current = null;
       }}
     >
-      <span
-        className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-[#d7b873] shadow-[0_0_22px_rgba(215,184,115,.7)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{
-          transform:
-            mode === "growth"
-              ? "translateX(0)"
-              : "translateX(calc(100% + 4px))",
-        }}
+      <motion.span
+        className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-[#d7b873] shadow-[0_0_22px_rgba(215,184,115,.7)]"
+        animate={{ x: mode === "growth" ? 0 : "calc(100% + 4px)" }}
+        transition={{ type: "spring", stiffness: 420, damping: 30 }}
       />
       {(["growth", "innovation"] as Mode[]).map(item => (
         <button
@@ -220,111 +217,136 @@ function Header({
           <div className="mb-6 text-[10px] font-bold uppercase tracking-[.15em] text-white/45">
             Choose your direction
           </div>
-          <div key={mode} className="mode-wash grid gap-5">
-            {content.nav.map(item => (
-              <a
-                key={item}
-                href={
-                  item === "Technology" || item === "AI"
-                    ? "#services"
-                    : item === "Products"
-                      ? "#products"
-                      : item === "Labs"
-                        ? "#labs"
-                        : `#${item.toLowerCase().replaceAll(" ", "-")}`
-                }
-                onClick={event =>
-                  scrollToSection(
-                    event,
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -18 }}
+              transition={{ duration: 0.22 }}
+              className="grid gap-5"
+            >
+              {content.nav.map(item => (
+                <a
+                  key={item}
+                  href={
                     item === "Technology" || item === "AI"
-                      ? "services"
+                      ? "#services"
                       : item === "Products"
-                        ? "products"
+                        ? "#products"
                         : item === "Labs"
-                          ? "labs"
-                          : item.toLowerCase().replaceAll(" ", "-"),
-                    () => setOpen(false)
-                  )
-                }
-                className="text-xs font-bold uppercase tracking-[.15em] text-white/70 hover:text-white"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
+                          ? "#labs"
+                          : `#${item.toLowerCase().replaceAll(" ", "-")}`
+                  }
+                  onClick={event =>
+                    scrollToSection(
+                      event,
+                      item === "Technology" || item === "AI"
+                        ? "services"
+                        : item === "Products"
+                          ? "products"
+                          : item === "Labs"
+                            ? "labs"
+                            : item.toLowerCase().replaceAll(" ", "-"),
+                      () => setOpen(false)
+                    )
+                  }
+                  className="text-xs font-bold uppercase tracking-[.15em] text-white/70 hover:text-white"
+                >
+                  {item}
+                </a>
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       )}
     </header>
   );
 }
 
-function Hero({
-  mode,
-  animateModeSwap,
-}: {
-  mode: Mode;
-  animateModeSwap: boolean;
-}) {
+function Hero({ mode }: { mode: Mode }) {
   const content = modeContent[mode];
   return (
     <section className="relative min-h-[760px] overflow-hidden border-b border-black/15 pt-24">
       {/* Animated rectangular architectural boxes in the hero slide */}
-      <div
-        className="hero-box-a pointer-events-none absolute left-[8%] top-28 hidden h-28 w-52 border border-[#d7b873]/30 bg-[#d7b873]/[0.04] md:block"
-        aria-hidden="true"
+      <motion.div
+        className="pointer-events-none absolute left-[8%] top-28 hidden h-28 w-52 border border-[#d7b873]/30 bg-[#d7b873]/[0.04] md:block"
+        animate={{ y: [0, -10, 0], opacity: [0.35, 0.85, 0.35] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
       />
-      <div
-        className="hero-box-b pointer-events-none absolute bottom-24 left-[36%] hidden h-20 w-44 border border-black/15 dark:border-white/15 md:block"
-        aria-hidden="true"
+      <motion.div
+        className="pointer-events-none absolute bottom-24 left-[36%] hidden h-20 w-44 border border-black/15 dark:border-white/15 md:block"
+        animate={{ x: [0, 12, 0], opacity: [0.25, 0.65, 0.25] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
-      <div
-        className="hero-box-c pointer-events-none absolute right-[10%] bottom-28 hidden h-32 w-56 border border-[#d7b873]/25 bg-[#d7b873]/[0.03] lg:block"
-        aria-hidden="true"
+      <motion.div
+        className="pointer-events-none absolute right-[10%] bottom-28 hidden h-32 w-56 border border-[#d7b873]/25 bg-[#d7b873]/[0.03] lg:block"
+        animate={{ y: [0, 12, 0], opacity: [0.3, 0.75, 0.3] }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1,
+        }}
       />
       {/* Animated geometric orbit ring */}
-      <div
-        className="hero-orbit-glow float-slow pointer-events-none absolute -right-24 top-28 flex h-[540px] w-[540px] items-center justify-center rounded-full border border-[#d7b873]/25 opacity-75 md:[box-shadow:0_0_160px_rgba(215,184,115,.14)]"
-        aria-hidden="true"
-      >
+      <div className="float-slow pointer-events-none absolute -right-24 top-28 flex h-[540px] w-[540px] items-center justify-center rounded-full border border-[#d7b873]/25 opacity-75 [box-shadow:0_0_160px_rgba(215,184,115,.14)]">
         <div className="orbit-spin h-[380px] w-[380px] rounded-full border border-dashed border-[#d7b873]/35" />
-        <div
-          className="absolute h-[230px] w-[230px] border border-[#d7b873]/30 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          style={{
-            transform:
-              mode === "innovation"
-                ? "rotate(45deg) scale(1.05)"
-                : "rotate(0deg) scale(0.92)",
+        <motion.div
+          className="absolute h-[230px] w-[230px] border border-[#d7b873]/30"
+          animate={{
+            rotate: mode === "innovation" ? 45 : 0,
+            scale: mode === "innovation" ? 1.05 : 0.92,
           }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         />
       </div>
-      <div
-        className="hero-line-pulse pointer-events-none absolute right-[18%] top-[35%] h-px w-40 bg-[#d7b873]"
-        aria-hidden="true"
+      <motion.div
+        className="pointer-events-none absolute right-[18%] top-[35%] h-px w-40 bg-[#d7b873]"
+        animate={{ scaleX: [0.65, 1.15, 0.65], opacity: [0.55, 1, 0.55] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
       <div className="container relative flex min-h-[636px] items-center">
-        <div
-          key={mode}
-          className={`max-w-[890px] ${animateModeSwap ? "mode-wash" : ""}`}
-        >
-          <div className="mb-7 flex items-center gap-3">
-            <span className="eyebrow">{content.eyebrow}</span>
-            <span className="h-px w-12 bg-[#d7b873]" />
-          </div>
-          <h1 className="display max-w-5xl whitespace-pre-line">
-            {content.title}
-          </h1>
-          <p className="body-copy mt-9 max-w-md text-base">
-            {content.description}
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href={mode === "growth" ? "#contact" : "#products"}>
-              {content.primary}
-            </ButtonLink>
-            <ButtonLink href={mode === "growth" ? "#work" : "#about"} secondary>
-              {content.secondary}
-            </ButtonLink>
-          </div>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={mode}
+            initial={{
+              opacity: 0,
+              x: mode === "innovation" ? 42 : -42,
+              filter: "blur(8px)",
+            }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{
+              opacity: 0,
+              x: mode === "innovation" ? -28 : 28,
+              filter: "blur(6px)",
+            }}
+            transition={{ duration: 0.62, ease: [0.23, 1, 0.32, 1] }}
+            className="max-w-[890px]"
+          >
+            <div className="mb-7 flex items-center gap-3">
+              <span className="eyebrow">{content.eyebrow}</span>
+              <span className="h-px w-12 bg-[#d7b873]" />
+            </div>
+            <h1 className="display max-w-5xl whitespace-pre-line">
+              {content.title}
+            </h1>
+            <p className="body-copy mt-9 max-w-md text-base">
+              {content.description}
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <ButtonLink href={mode === "growth" ? "#contact" : "#products"}>
+                {content.primary}
+              </ButtonLink>
+              <ButtonLink
+                href={mode === "growth" ? "#work" : "#about"}
+                secondary
+              >
+                {content.secondary}
+              </ButtonLink>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
       <div className="absolute bottom-8 left-0 right-0">
         <div className="container flex items-end justify-between">
@@ -551,13 +573,9 @@ function Work({ mode }: { mode: Mode }) {
               className={`group ${i === 1 ? "md:mt-20" : ""}`}
             >
               <div className="relative aspect-[1.25] overflow-hidden bg-[#d4d4ce]">
-                <ResponsiveImage
+                <img
                   src={project.image}
                   alt={project.name}
-                  width={800}
-                  height={640}
-                  mobileSizes="(max-width: 767px) 92vw, 100vw"
-                  desktopSizes="(min-width: 768px) 46vw, 100vw"
                   className="h-full w-full object-cover opacity-75 grayscale transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
@@ -623,13 +641,9 @@ function Products() {
                 className="card-hover group border border-black/15 bg-[#f4f4ef] p-4"
               >
                 <div className="relative aspect-square overflow-hidden bg-[#d4d4ce]">
-                  <ResponsiveImage
+                  <img
                     src={product.image}
                     alt={product.name}
-                    width={600}
-                    height={600}
-                    mobileSizes="(max-width: 767px) 84vw, 100vw"
-                    desktopSizes="(min-width: 768px) 22vw, 100vw"
                     className="h-full w-full object-cover opacity-85 mix-blend-multiply transition duration-700 group-hover:scale-105 group-hover:opacity-80"
                   />
                 </div>
@@ -727,13 +741,9 @@ function Journal() {
           {posts.map(post => (
             <Link href={`/blog/${post.slug}`} key={post.slug} className="group">
               <div className="aspect-[1.3] overflow-hidden bg-[#d4d4ce]">
-                <ResponsiveImage
+                <img
                   src={post.image}
                   alt={post.title}
-                  width={650}
-                  height={500}
-                  mobileSizes="(max-width: 767px) 92vw, 100vw"
-                  desktopSizes="(min-width: 768px) 30vw, 100vw"
                   className="h-full w-full object-cover opacity-70 grayscale transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                 />
               </div>
@@ -785,40 +795,37 @@ function TestimonialBand() {
 }
 
 function Contact({ mode }: { mode: Mode }) {
-  const [isPending, setIsPending] = useState(false);
+  const lead = trpc.leads.create.useMutation({
+    onSuccess: () =>
+      toast.success("Thanks — your brief is with us. We'll be in touch soon."),
+    onError: () =>
+      toast.error(
+        "Something went wrong. Please try again or email bugbise@gmail.com"
+      ),
+  });
   const [sent, setSent] = useState(false);
 
-  const notify = async (type: "success" | "error", message: string) => {
-    const { toast } = await import("sonner");
-    toast[type](message);
-  };
-
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isPending) return;
     const form = new FormData(event.currentTarget);
     const values = Object.fromEntries(form.entries());
     const name = String(values.name || "").trim();
     const email = String(values.email || "").trim();
     const message = String(values.message || "").trim();
     if (name.length < 2) {
-      await notify("error", "Please enter your name (at least 2 characters).");
+      toast.error("Please enter your name (at least 2 characters).");
       return;
     }
     if (!email) {
-      await notify("error", "Please enter a valid email address.");
+      toast.error("Please enter a valid email address.");
       return;
     }
     if (message.length < 10) {
-      await notify(
-        "error",
-        "Please share a bit more detail (at least 10 characters)."
-      );
+      toast.error("Please share a bit more detail (at least 10 characters).");
       return;
     }
-    setIsPending(true);
-    try {
-      await submitLead({
+    lead.mutate(
+      {
         name,
         company: String(values.company || ""),
         email,
@@ -827,20 +834,9 @@ function Contact({ mode }: { mode: Mode }) {
         budget: String(values.budget || "Not decided"),
         message,
         mode,
-      });
-      setSent(true);
-      await notify(
-        "success",
-        "Thanks — your brief is with us. We'll be in touch soon."
-      );
-    } catch {
-      await notify(
-        "error",
-        "Something went wrong. Please try again or email bugbise@gmail.com"
-      );
-    } finally {
-      setIsPending(false);
-    }
+      },
+      { onSuccess: () => setSent(true) }
+    );
   };
 
   return (
@@ -893,8 +889,6 @@ function Contact({ mode }: { mode: Mode }) {
           ) : (
             <form
               onSubmit={submit}
-              onFocus={preloadSubmitLead}
-              onPointerEnter={preloadSubmitLead}
               className="grid gap-5 border-t border-black/20 pt-7"
             >
               <div className="grid gap-5 sm:grid-cols-2">
@@ -968,10 +962,10 @@ function Contact({ mode }: { mode: Mode }) {
               </label>
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={lead.isPending}
                 className="button-press mt-3 flex w-fit items-center gap-4 rounded-full border border-[#d7b873] bg-[#d7b873] px-5 py-3 text-[10px] font-bold uppercase tracking-[.15em] text-black hover:bg-[#ead29b] disabled:opacity-50"
               >
-                {isPending ? "Sending…" : "Send your brief"}
+                {lead.isPending ? "Sending…" : "Send your brief"}
                 <ArrowUpRight size={14} />
               </button>
             </form>
@@ -1072,20 +1066,12 @@ function Footer() {
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("growth");
-  const [animateModeSwap, setAnimateModeSwap] = useState(false);
-
-  const handleSetMode = (nextMode: Mode) => {
-    if (nextMode === mode) return;
-    setAnimateModeSwap(true);
-    setMode(nextMode);
-  };
-
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#e8e8e3] text-[#171717]">
       <AnimatedBackdrop mode={mode} />
-      <Header mode={mode} setMode={handleSetMode} />
+      <Header mode={mode} setMode={setMode} />
       <main className="relative z-10">
-        <Hero mode={mode} animateModeSwap={animateModeSwap} />
+        <Hero mode={mode} />
         <div className="border-b border-black/15 bg-[#d7b873] py-3 text-black">
           <div className="container flex items-center justify-between text-[10px] font-bold uppercase tracking-[.15em]">
             <span>Two powers. One point of view.</span>
