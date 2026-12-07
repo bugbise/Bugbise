@@ -800,7 +800,7 @@ function Contact({ mode }: { mode: Mode }) {
       toast.success("Thanks — your brief is with us. We'll be in touch soon."),
     onError: () =>
       toast.error(
-        "Something went wrong. Please try again or email hello@bugbise.com"
+        "Something went wrong. Please try again or email bugbise@gmail.com"
       ),
   });
   const [sent, setSent] = useState(false);
@@ -857,10 +857,10 @@ function Contact({ mode }: { mode: Mode }) {
             </p>
             <div className="mt-10 space-y-4 text-sm text-black/55">
               <a
-                href="mailto:hello@bugbise.com"
+                href="mailto:bugbise@gmail.com"
                 className="block hover:text-[#d7b873]"
               >
-                hello@bugbise.com
+                bugbise@gmail.com
               </a>
               <span className="block">
                 New Delhi · India / Working everywhere
@@ -1037,7 +1037,12 @@ function Footer() {
         <Brand variant="stacked" />
         <div>© 2026 BUGBISE / IDEAS BEYOND TOMORROW</div>
         <div className="flex gap-5">
-          <a href="#" className="hover:text-[#d7b873]">
+          <a
+            href="https://www.instagram.com/bugbise/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#d7b873]"
+          >
             Instagram
           </a>
           <a href="#" className="hover:text-[#d7b873]">

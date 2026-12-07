@@ -9,6 +9,7 @@ import {
   router,
 } from "./_core/trpc";
 import { createLead, listLeads, updateLeadStatus } from "./db";
+import { sendLeadNotificationEmail } from "./email";
 
 const leadInput = z.object({
   name: z.string().min(2).max(160),
@@ -47,7 +48,19 @@ export const appRouter = router({
         interestedIn: input.interestedIn,
         message: input.message,
       });
-      return { success: true, id: created?.id ?? null };
+      const id = created?.id ?? null;
+      const mail = await sendLeadNotificationEmail({
+        id,
+        name: input.name,
+        company: input.company || null,
+        email: input.email,
+        phone: input.phone || null,
+        interestedIn: input.interestedIn,
+        budget: input.budget || null,
+        message: input.message,
+        mode: input.mode,
+      });
+      return { success: true, id, emailed: mail.sent };
     }),
     list: adminOnlyProcedure.query(async () => listLeads()),
     updateStatus: adminOnlyProcedure
