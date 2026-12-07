@@ -1,78 +1,5 @@
-import net from "node:net";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import { ENV } from "./_core/env";
-
-const SMTP_CONNECTION_TIMEOUT_MS = 10_000;
-const SMTP_GREETING_TIMEOUT_MS = 10_000;
-const SMTP_SOCKET_TIMEOUT_MS = 15_000;
-
-type IPv4SocketCallback = (
-  err: Error | null,
-  socketOptions?: { connection: net.Socket }
-) => void;
-
-type SmtpTransportOptions = {
-  host: string;
-  port: number;
-  secure: boolean;
-  requireTLS: boolean;
-  family: 4;
-  connectionTimeout: number;
-  greetingTimeout: number;
-  socketTimeout: number;
-  tls: { servername: string };
-  auth: { user: string; pass: string };
-  getSocket: (
-    options: { host?: string; port?: number; connectionTimeout?: number },
-    callback: IPv4SocketCallback
-  ) => void;
-};
-
-/**
- * Opens an IPv4 TCP socket for Nodemailer so dual-stack cloud hosts do not stall on unreachable IPv6 routes.
- */
-function connectIPv4Socket(
-  options: { host?: string; port?: number; connectionTimeout?: number },
-  callback: IPv4SocketCallback
-): void {
-  const host = options.host || "smtp.gmail.com";
-  const port = Number(options.port) || 465;
-  const timeoutMs =
-    Number(options.connectionTimeout) || SMTP_CONNECTION_TIMEOUT_MS;
-  let settled = false;
-
-  const socket = net.connect({ host, port, family: 4 });
-  const timer = setTimeout(() => {
-    finish(new Error(`SMTP IPv4 connection to ${host}:${port} timed out`));
-  }, timeoutMs);
-
-  function finish(err: Error | null) {
-    if (settled) return;
-    settled = true;
-    clearTimeout(timer);
-    socket.removeListener("connect", onConnect);
-    socket.removeListener("error", onError);
-    if (err) {
-      socket.destroy();
-      callback(err);
-      return;
-    }
-    callback(null, { connection: socket });
-  }
-
-  function onConnect() {
-    // Nodemailer expects pre-opened sockets paused until SMTPConnection attaches its data handler.
-    socket.pause();
-    finish(null);
-  }
-
-  function onError(err: Error) {
-    finish(err);
-  }
-
-  socket.once("connect", onConnect);
-  socket.once("error", onError);
-}
 
 export type LeadNotificationPayload = {
   id: number | null;
@@ -87,7 +14,8 @@ export type LeadNotificationPayload = {
 };
 
 export type EmailDeliveryResult =
-  { sent: true; provider: "resend" | "smtp" } | { sent: false; reason: string };
+  | { sent: true; provider: "resend"; id?: string }
+  | { sent: false; reason: string };
 
 function escapeHtml(value: string): string {
   return value
@@ -142,88 +70,45 @@ export async function sendLeadNotificationEmail(
   lead: LeadNotificationPayload
 ): Promise<EmailDeliveryResult> {
   const toEmail = ENV.contactToEmail.trim() || "bugbise@gmail.com";
+  const fromEmail =
+    ENV.resendFromEmail.trim() || "BUGBISE <onboarding@resend.dev>";
   const resendApiKey = ENV.resendApiKey.trim();
-  const smtpUser = ENV.smtpUser.trim();
-  const smtpPass = ENV.smtpPass.trim();
   const { subject, text, html } = formatLeadEmail(lead);
 
-  if (resendApiKey) {
-    try {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: ENV.resendFromEmail,
-          to: [toEmail],
-          reply_to: lead.email,
-          subject,
-          text,
-          html,
-        }),
-      });
-      if (!response.ok) {
-        const detail = await response.text().catch(() => response.statusText);
-        console.error(`[Email] Resend failed (${response.status}): ${detail}`);
-        return { sent: false, reason: `Resend HTTP ${response.status}` };
-      }
-      return { sent: true, provider: "resend" };
-    } catch (error) {
-      console.error("[Email] Resend error:", error);
-      return {
-        sent: false,
-        reason: error instanceof Error ? error.message : "Resend request error",
-      };
-    }
+  if (!resendApiKey) {
+    console.warn(
+      `[Email] Lead #${lead.id ?? "local"} from ${lead.email} saved, but RESEND_API_KEY is not configured yet. Set RESEND_API_KEY in .env / Render Environment Variables.`
+    );
+    return { sent: false, reason: "RESEND_API_KEY not configured" };
   }
 
-  if (smtpUser && smtpPass) {
-    try {
-      const host = ENV.smtpHost.trim() || "smtp.gmail.com";
-      const port =
-        Number.isFinite(ENV.smtpPort) && ENV.smtpPort > 0 ? ENV.smtpPort : 465;
-      const isImplicitTls = port === 465;
-      const transportConfig: SmtpTransportOptions = {
-        host,
-        port,
-        secure: isImplicitTls,
-        requireTLS: port === 587,
-        family: 4,
-        connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
-        greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
-        socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
-        tls: {
-          servername: host,
-        },
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-        getSocket: connectIPv4Socket,
-      };
-      const transporter = nodemailer.createTransport(transportConfig);
-      await transporter.sendMail({
-        from: `"BUGBISE Website" <${smtpUser}>`,
-        to: toEmail,
-        replyTo: lead.email,
-        subject,
-        text,
-        html,
-      });
-      return { sent: true, provider: "smtp" };
-    } catch (error) {
-      console.error("[Email] SMTP send failed:", error);
+  try {
+    const resend = new Resend(resendApiKey);
+    const { data, error } = await resend.emails.send({
+      from: fromEmail,
+      to: [toEmail],
+      replyTo: lead.email,
+      subject,
+      text,
+      html,
+    });
+
+    if (error) {
+      console.error(
+        `[Email] Resend failed (${error.name ?? "error"}): ${error.message}`
+      );
       return {
         sent: false,
-        reason: error instanceof Error ? error.message : "SMTP send error",
+        reason: error.message || "Resend API error",
       };
     }
-  }
 
-  console.warn(
-    `[Email] Lead #${lead.id ?? "local"} from ${lead.email} saved, but email delivery is not configured yet. Set SMTP_USER + SMTP_PASS (Gmail App Password) or RESEND_API_KEY in .env / Render Environment Variables.`
-  );
-  return { sent: false, reason: "Email credentials not configured" };
+    return { sent: true, provider: "resend", id: data?.id };
+  } catch (error) {
+    console.error("[Email] Resend error:", error);
+    return {
+      sent: false,
+      reason: error instanceof Error ? error.message : "Resend request error",
+    };
+  }
 }

@@ -1,5 +1,4 @@
 import fs from "node:fs/promises";
-import nodemailer from "nodemailer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
@@ -26,9 +25,7 @@ describe("leads.create & local storage fallback", () => {
   });
 
   it("stores a submitted lead when DATABASE_URL is unset", async () => {
-    const prevPass = ENV.smtpPass;
     const prevResend = ENV.resendApiKey;
-    ENV.smtpPass = "";
     ENV.resendApiKey = "";
 
     try {
@@ -46,25 +43,22 @@ describe("leads.create & local storage fallback", () => {
       expect(typeof result.id).toBe("number");
       expect(result.emailed).toBe(false);
     } finally {
-      ENV.smtpPass = prevPass;
       ENV.resendApiKey = prevResend;
     }
   });
 
-  it("sends enquiry notification to bugbise@gmail.com when SMTP is configured", async () => {
-    const sendMail = vi.fn().mockResolvedValue({ messageId: "test-msg" });
-    const createTransportSpy = vi
-      .spyOn(nodemailer, "createTransport")
-      .mockReturnValue({
-        sendMail,
-      } as unknown as ReturnType<typeof nodemailer.createTransport>);
+  it("sends enquiry notification to bugbise@gmail.com via Resend SDK over HTTPS", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ id: "email_test_123" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
 
-    const prevUser = ENV.smtpUser;
-    const prevPass = ENV.smtpPass;
-    const prevPort = ENV.smtpPort;
-    ENV.smtpUser = "bugbise@gmail.com";
-    ENV.smtpPass = "app-password-test";
-    ENV.smtpPort = 465;
+    const prevKey = ENV.resendApiKey;
+    const prevTo = ENV.contactToEmail;
+    ENV.resendApiKey = "re_test_key";
+    ENV.contactToEmail = "bugbise@gmail.com";
 
     try {
       const result = await sendLeadNotificationEmail({
@@ -76,47 +70,47 @@ describe("leads.create & local storage fallback", () => {
         mode: "growth",
       });
 
-      expect(result).toEqual({ sent: true, provider: "smtp" });
-      expect(createTransportSpy).toHaveBeenCalledWith(
+      expect(result).toEqual({
+        sent: true,
+        provider: "resend",
+        id: "email_test_123",
+      });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchSpy.mock.calls[0];
+      expect(url).toBe("https://api.resend.com/emails");
+      expect(init?.method).toBe("POST");
+      const headers = new Headers(init?.headers);
+      expect(headers.get("Authorization")).toBe("Bearer re_test_key");
+      const body = JSON.parse(String(init?.body));
+      expect(body).toEqual(
         expect.objectContaining({
-          host: "smtp.gmail.com",
-          port: 465,
-          secure: true,
-          requireTLS: false,
-          family: 4,
-          connectionTimeout: 10_000,
-          greetingTimeout: 10_000,
-          socketTimeout: 15_000,
-          getSocket: expect.any(Function),
-        })
-      );
-      expect(sendMail).toHaveBeenCalledWith(
-        expect.objectContaining({
-          to: "bugbise@gmail.com",
-          replyTo: "aarav@example.com",
+          to: ["bugbise@gmail.com"],
+          reply_to: "aarav@example.com",
         })
       );
     } finally {
-      ENV.smtpUser = prevUser;
-      ENV.smtpPass = prevPass;
-      ENV.smtpPort = prevPort;
+      ENV.resendApiKey = prevKey;
+      ENV.contactToEmail = prevTo;
     }
   });
 
-  it("sets secure=false and requireTLS=true when SMTP_PORT is 587", async () => {
-    const sendMail = vi.fn().mockResolvedValue({ messageId: "test-msg-587" });
-    const createTransportSpy = vi
-      .spyOn(nodemailer, "createTransport")
-      .mockReturnValue({
-        sendMail,
-      } as unknown as ReturnType<typeof nodemailer.createTransport>);
+  it("returns failure cleanly when Resend API returns an error", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          name: "validation_error",
+          statusCode: 403,
+          message: "Domain is not verified",
+        }),
+        {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        }
+      )
+    );
 
-    const prevUser = ENV.smtpUser;
-    const prevPass = ENV.smtpPass;
-    const prevPort = ENV.smtpPort;
-    ENV.smtpUser = "bugbise@gmail.com";
-    ENV.smtpPass = "app-password-test";
-    ENV.smtpPort = 587;
+    const prevKey = ENV.resendApiKey;
+    ENV.resendApiKey = "re_test_key";
 
     try {
       const result = await sendLeadNotificationEmail({
@@ -128,22 +122,12 @@ describe("leads.create & local storage fallback", () => {
         mode: "innovation",
       });
 
-      expect(result).toEqual({ sent: true, provider: "smtp" });
-      expect(createTransportSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          port: 587,
-          secure: false,
-          requireTLS: true,
-          family: 4,
-          connectionTimeout: 10_000,
-          greetingTimeout: 10_000,
-          socketTimeout: 15_000,
-        })
-      );
+      expect(result).toEqual({
+        sent: false,
+        reason: "Domain is not verified",
+      });
     } finally {
-      ENV.smtpUser = prevUser;
-      ENV.smtpPass = prevPass;
-      ENV.smtpPort = prevPort;
+      ENV.resendApiKey = prevKey;
     }
   });
 
