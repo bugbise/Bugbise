@@ -1045,7 +1045,12 @@ function Footer() {
           >
             Instagram
           </a>
-          <a href="#" className="hover:text-[#d7b873]">
+          <a
+            href="https://www.linkedin.com/in/bug-bise-510854434/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[#d7b873]"
+          >
             LinkedIn
           </a>
         </div>
