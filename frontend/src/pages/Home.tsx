@@ -1030,29 +1030,34 @@ function SelectField({
   );
 }
 
+const socialLinks = [
+  { label: "Instagram", href: "https://www.instagram.com/bugbise/" },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/bug-bise-510854434/",
+  },
+  { label: "Facebook", href: "https://www.facebook.com/share/1A5vy2pZXb/" },
+  { label: "X", href: "https://x.com/Bugbise" },
+] as const;
+
 function Footer() {
   return (
     <footer className="relative z-10 border-t border-black/15 py-8">
       <div className="container flex flex-col justify-between gap-5 text-[10px] uppercase tracking-[.13em] text-black/35 sm:flex-row sm:items-center">
         <Brand variant="stacked" />
         <div>© 2026 BUGBISE / IDEAS BEYOND TOMORROW</div>
-        <div className="flex gap-5">
-          <a
-            href="https://www.instagram.com/bugbise/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#d7b873]"
-          >
-            Instagram
-          </a>
-          <a
-            href="https://www.linkedin.com/in/bug-bise-510854434/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#d7b873]"
-          >
-            LinkedIn
-          </a>
+        <div className="flex flex-wrap gap-5">
+          {socialLinks.map(social => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#d7b873]"
+            >
+              {social.label}
+            </a>
+          ))}
         </div>
       </div>
     </footer>
