@@ -1,5 +1,78 @@
+import net from "node:net";
 import nodemailer from "nodemailer";
 import { ENV } from "./_core/env";
+
+const SMTP_CONNECTION_TIMEOUT_MS = 10_000;
+const SMTP_GREETING_TIMEOUT_MS = 10_000;
+const SMTP_SOCKET_TIMEOUT_MS = 15_000;
+
+type IPv4SocketCallback = (
+  err: Error | null,
+  socketOptions?: { connection: net.Socket }
+) => void;
+
+type SmtpTransportOptions = {
+  host: string;
+  port: number;
+  secure: boolean;
+  requireTLS: boolean;
+  family: 4;
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
+  tls: { servername: string };
+  auth: { user: string; pass: string };
+  getSocket: (
+    options: { host?: string; port?: number; connectionTimeout?: number },
+    callback: IPv4SocketCallback
+  ) => void;
+};
+
+/**
+ * Opens an IPv4 TCP socket for Nodemailer so dual-stack cloud hosts do not stall on unreachable IPv6 routes.
+ */
+function connectIPv4Socket(
+  options: { host?: string; port?: number; connectionTimeout?: number },
+  callback: IPv4SocketCallback
+): void {
+  const host = options.host || "smtp.gmail.com";
+  const port = Number(options.port) || 465;
+  const timeoutMs =
+    Number(options.connectionTimeout) || SMTP_CONNECTION_TIMEOUT_MS;
+  let settled = false;
+
+  const socket = net.connect({ host, port, family: 4 });
+  const timer = setTimeout(() => {
+    finish(new Error(`SMTP IPv4 connection to ${host}:${port} timed out`));
+  }, timeoutMs);
+
+  function finish(err: Error | null) {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    socket.removeListener("connect", onConnect);
+    socket.removeListener("error", onError);
+    if (err) {
+      socket.destroy();
+      callback(err);
+      return;
+    }
+    callback(null, { connection: socket });
+  }
+
+  function onConnect() {
+    // Nodemailer expects pre-opened sockets paused until SMTPConnection attaches its data handler.
+    socket.pause();
+    finish(null);
+  }
+
+  function onError(err: Error) {
+    finish(err);
+  }
+
+  socket.once("connect", onConnect);
+  socket.once("error", onError);
+}
 
 export type LeadNotificationPayload = {
   id: number | null;
@@ -68,15 +141,18 @@ function formatLeadEmail(lead: LeadNotificationPayload) {
 export async function sendLeadNotificationEmail(
   lead: LeadNotificationPayload
 ): Promise<EmailDeliveryResult> {
-  const toEmail = ENV.contactToEmail || "bugbise@gmail.com";
+  const toEmail = ENV.contactToEmail.trim() || "bugbise@gmail.com";
+  const resendApiKey = ENV.resendApiKey.trim();
+  const smtpUser = ENV.smtpUser.trim();
+  const smtpPass = ENV.smtpPass.trim();
   const { subject, text, html } = formatLeadEmail(lead);
 
-  if (ENV.resendApiKey) {
+  if (resendApiKey) {
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${ENV.resendApiKey}`,
+          Authorization: `Bearer ${resendApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -103,20 +179,33 @@ export async function sendLeadNotificationEmail(
     }
   }
 
-  if (ENV.smtpUser && ENV.smtpPass) {
+  if (smtpUser && smtpPass) {
     try {
-      const port = Number.isFinite(ENV.smtpPort) ? ENV.smtpPort : 465;
-      const transporter = nodemailer.createTransport({
-        host: ENV.smtpHost || "smtp.gmail.com",
+      const host = ENV.smtpHost.trim() || "smtp.gmail.com";
+      const port =
+        Number.isFinite(ENV.smtpPort) && ENV.smtpPort > 0 ? ENV.smtpPort : 465;
+      const isImplicitTls = port === 465;
+      const transportConfig: SmtpTransportOptions = {
+        host,
         port,
-        secure: port === 465,
-        auth: {
-          user: ENV.smtpUser,
-          pass: ENV.smtpPass,
+        secure: isImplicitTls,
+        requireTLS: port === 587,
+        family: 4,
+        connectionTimeout: SMTP_CONNECTION_TIMEOUT_MS,
+        greetingTimeout: SMTP_GREETING_TIMEOUT_MS,
+        socketTimeout: SMTP_SOCKET_TIMEOUT_MS,
+        tls: {
+          servername: host,
         },
-      });
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+        getSocket: connectIPv4Socket,
+      };
+      const transporter = nodemailer.createTransport(transportConfig);
       await transporter.sendMail({
-        from: `"BUGBISE Website" <${ENV.smtpUser}>`,
+        from: `"BUGBISE Website" <${smtpUser}>`,
         to: toEmail,
         replyTo: lead.email,
         subject,

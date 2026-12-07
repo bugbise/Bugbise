@@ -26,31 +26,45 @@ describe("leads.create & local storage fallback", () => {
   });
 
   it("stores a submitted lead when DATABASE_URL is unset", async () => {
-    const caller = appRouter.createCaller(createPublicContext());
-    const result = await caller.leads.create({
-      name: "Test Lead",
-      company: "BUGBISE",
-      email: "lead@bugbise.com",
-      interestedIn: "Product Development",
-      message: "Building a new digital platform with BUGBISE.",
-      mode: "innovation",
-    });
+    const prevPass = ENV.smtpPass;
+    const prevResend = ENV.resendApiKey;
+    ENV.smtpPass = "";
+    ENV.resendApiKey = "";
 
-    expect(result.success).toBe(true);
-    expect(typeof result.id).toBe("number");
-    expect(result.emailed).toBe(false);
+    try {
+      const caller = appRouter.createCaller(createPublicContext());
+      const result = await caller.leads.create({
+        name: "Test Lead",
+        company: "BUGBISE",
+        email: "lead@bugbise.com",
+        interestedIn: "Product Development",
+        message: "Building a new digital platform with BUGBISE.",
+        mode: "innovation",
+      });
+
+      expect(result.success).toBe(true);
+      expect(typeof result.id).toBe("number");
+      expect(result.emailed).toBe(false);
+    } finally {
+      ENV.smtpPass = prevPass;
+      ENV.resendApiKey = prevResend;
+    }
   });
 
   it("sends enquiry notification to bugbise@gmail.com when SMTP is configured", async () => {
     const sendMail = vi.fn().mockResolvedValue({ messageId: "test-msg" });
-    vi.spyOn(nodemailer, "createTransport").mockReturnValue({
-      sendMail,
-    } as unknown as ReturnType<typeof nodemailer.createTransport>);
+    const createTransportSpy = vi
+      .spyOn(nodemailer, "createTransport")
+      .mockReturnValue({
+        sendMail,
+      } as unknown as ReturnType<typeof nodemailer.createTransport>);
 
     const prevUser = ENV.smtpUser;
     const prevPass = ENV.smtpPass;
+    const prevPort = ENV.smtpPort;
     ENV.smtpUser = "bugbise@gmail.com";
     ENV.smtpPass = "app-password-test";
+    ENV.smtpPort = 465;
 
     try {
       const result = await sendLeadNotificationEmail({
@@ -63,6 +77,19 @@ describe("leads.create & local storage fallback", () => {
       });
 
       expect(result).toEqual({ sent: true, provider: "smtp" });
+      expect(createTransportSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          host: "smtp.gmail.com",
+          port: 465,
+          secure: true,
+          requireTLS: false,
+          family: 4,
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 15_000,
+          getSocket: expect.any(Function),
+        })
+      );
       expect(sendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: "bugbise@gmail.com",
@@ -72,6 +99,51 @@ describe("leads.create & local storage fallback", () => {
     } finally {
       ENV.smtpUser = prevUser;
       ENV.smtpPass = prevPass;
+      ENV.smtpPort = prevPort;
+    }
+  });
+
+  it("sets secure=false and requireTLS=true when SMTP_PORT is 587", async () => {
+    const sendMail = vi.fn().mockResolvedValue({ messageId: "test-msg-587" });
+    const createTransportSpy = vi
+      .spyOn(nodemailer, "createTransport")
+      .mockReturnValue({
+        sendMail,
+      } as unknown as ReturnType<typeof nodemailer.createTransport>);
+
+    const prevUser = ENV.smtpUser;
+    const prevPass = ENV.smtpPass;
+    const prevPort = ENV.smtpPort;
+    ENV.smtpUser = "bugbise@gmail.com";
+    ENV.smtpPass = "app-password-test";
+    ENV.smtpPort = 587;
+
+    try {
+      const result = await sendLeadNotificationEmail({
+        id: 8,
+        name: "Mira",
+        email: "mira@example.com",
+        interestedIn: "Software",
+        message: "Need help shipping a custom web platform.",
+        mode: "innovation",
+      });
+
+      expect(result).toEqual({ sent: true, provider: "smtp" });
+      expect(createTransportSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          port: 587,
+          secure: false,
+          requireTLS: true,
+          family: 4,
+          connectionTimeout: 10_000,
+          greetingTimeout: 10_000,
+          socketTimeout: 15_000,
+        })
+      );
+    } finally {
+      ENV.smtpUser = prevUser;
+      ENV.smtpPass = prevPass;
+      ENV.smtpPort = prevPort;
     }
   });
 
