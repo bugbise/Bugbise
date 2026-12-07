@@ -1,0 +1,66 @@
+# BUGBISE
+
+> BUGBISE ("Ideas Beyond Tomorrow") is a digital growth and innovation studio based in New Delhi, India, working worldwide. We operate through two integrated modes—Growth and Innovation—building distinct brands, high-converting websites, custom software, practical AI systems, and workflow automation for ambitious businesses.
+
+## Studio Overview
+- Website: https://bugbise.com/
+- Contact Email: bugbise@gmail.com
+- Headquarters: New Delhi, India (Working globally)
+- Sitemap: https://bugbise.com/sitemap.xml
+- Social Profiles:
+  - Instagram: https://www.instagram.com/bugbise/
+  - LinkedIn: https://www.linkedin.com/in/bug-bise-510854434/
+  - Facebook: https://www.facebook.com/share/1A5vy2pZXb/
+  - X: https://x.com/Bugbise
+
+## Experience Modes & Core Philosophy
+- **Growth Mode (`GROWTH / 01`):** Focuses on demand systems, brand strategy, creative campaigns, social storytelling, and conversion-focused web experiences ("Build your brand. Grow your business.").
+- **Innovation Mode (`INNOVATION / 02`):** Focuses on custom software engineering, AI agents/chatbots, operational automation, and scalable data infrastructure ("Turn ideas into products.").
+- **Method:** Find the signal / Frame the opportunity -> Shape the story / Prototype the signal -> Build & engineer the connected system -> Measure momentum & keep compounding.
+
+## Services
+All capabilities overview: https://bugbise.com/services
+
+### Growth Mode Services
+1. **Digital Marketing** — Demand systems that turn attention into measurable momentum (`SEO & SEM`, `Performance Marketing`, `Lead Generation`, `Content Marketing`).
+2. **Branding** — Distinct identities built to be remembered, trusted, and chosen (`Brand Strategy`, `Visual Identity`, `Packaging Design`, `Brand Guidelines`).
+3. **Social & Creative** — Cultural ideas, content, and campaigns that earn real attention (`Social Strategy`, `Creative Campaigns`, `Video & Motion`, `AI Creative`).
+4. **Web & Digital** — Conversion-ready digital experiences for ambitious businesses (`Web Development`, `Landing Pages`, `E-commerce`, `UI/UX Design`).
+
+### Innovation Mode Services
+1. **Software Development** — Digital products engineered around your customers and operations (`Web Applications`, `Mobile Apps`, `SaaS Platforms`, `API Development`).
+2. **Artificial Intelligence** — Practical AI systems that make teams sharper and businesses faster (`AI Agents`, `AI Chatbots`, `AI Automation`, `Custom AI Solutions`).
+3. **Automation** — Intelligent workflows that remove friction from everyday work (`Workflow Automation`, `CRM Automation`, `WhatsApp Automation`, `AI-powered Workflows`).
+4. **Data & Infrastructure** — Reliable foundations for insight, security, and scale (`Analytics & BI`, `Cloud Solutions`, `Security Audits`, `Monitoring`).
+
+## Selected Projects & Case Studies
+Full portfolio index: https://bugbise.com/work
+
+- **[Northstar Finance](https://bugbise.com/work/northstar-finance)** (`Technology` / Client: Northstar) — A new digital operating system for a modern wealth brand. Outcome: `+42% qualified leads`. Tags: Strategy, Product, Web.
+- **[Aura House](https://bugbise.com/work/aura-house)** (`Branding` / Client: Aura House) — A sharper point of view for a design-first hospitality group. Outcome: `3.4× social reach`. Tags: Branding, Campaign, Content.
+- **[Kinetic Commerce](https://bugbise.com/work/kinetic-commerce)** (`Web` / Client: Kinetic) — Commerce infrastructure built for a faster, smarter retail journey. Outcome: `−28% checkout drop-off`. Tags: E-commerce, UX, Automation.
+- **[Atlas AI](https://bugbise.com/work/atlas-ai)** (`AI` / Client: Atlas Labs) — Making complex intelligence feel simple, useful, and human. Outcome: `12 hrs saved / week`. Tags: AI, Product, Motion.
+- **[Morrow Mobility](https://bugbise.com/work/morrow-mobility)** (`Marketing` / Client: Morrow) — A category launch that moved a new mobility idea into culture. Outcome: `8.1M organic views`. Tags: Campaign, Social, Film.
+- **[Signal Ops](https://bugbise.com/work/signal-ops)** (`Automation` / Client: Signal) — One calm command centre for a high-growth operations team. Outcome: `−64% manual tasks`. Tags: Automation, Dashboard, Data.
+
+## Products by BUGBISE
+Studio lab overview: https://bugbise.com/products
+
+- **[Orbit](https://bugbise.com/products/bugbise-orbit)** (`AI OPERATIONS` / Status: BETA) — An intelligent command layer for teams that want more signal and less noise.
+- **[Pulse](https://bugbise.com/products/bugbise-pulse)** (`GROWTH INTELLIGENCE` / Status: COMING SOON) — A living view of the signals shaping your next growth decision.
+- **[Flow](https://bugbise.com/products/bugbise-flow)** (`AUTOMATION` / Status: LIVE) — Beautifully simple workflow automation for ambitious businesses.
+
+## Journal & Perspectives
+Journal index: https://bugbise.com/blog
+
+- **[The new growth stack is creative, connected and intelligent.](https://bugbise.com/blog/the-new-growth-stack)** (`PERSPECTIVE` / `08.09.26`) — Why the next generation of ambitious businesses will stop separating marketing from technology.
+- **[Designing for momentum, not just attention.](https://bugbise.com/blog/designing-for-momentum)** (`FIELD NOTES` / `22.08.26`) — A practical look at building brand systems that keep moving after launch day.
+- **[AI with intent: from novelty to operating leverage.](https://bugbise.com/blog/ai-with-intent)** (`LABS` / `10.08.26`) — The questions worth asking before introducing AI into a real business.
+
+## Key Website Routes
+- Home: https://bugbise.com/
+- Services: https://bugbise.com/services
+- Work / Portfolio: https://bugbise.com/work
+- Products Lab: https://bugbise.com/products
+- Journal: https://bugbise.com/blog
+- Contact & Project Brief: https://bugbise.com/#contact (direct email: bugbise@gmail.com)

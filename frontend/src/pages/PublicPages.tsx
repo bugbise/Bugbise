@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { AnimatedBackdrop } from "@/components/AnimatedBackdrop";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { ThemeToggle } from "@/contexts/ThemeContext";
 import NotFound from "@/pages/NotFound";
 import {
@@ -144,9 +145,13 @@ export function WorkPage() {
                 className="group"
               >
                 <div className="aspect-[1.35] overflow-hidden bg-[#d4d4ce]">
-                  <img
+                  <ResponsiveImage
                     src={project.image}
                     alt={project.name}
+                    width={800}
+                    height={592}
+                    mobileSizes="(max-width: 767px) 92vw, 100vw"
+                    desktopSizes="(min-width: 768px) 46vw, 100vw"
                     className="h-full w-full object-cover opacity-75 grayscale transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                   />
                 </div>
@@ -187,9 +192,14 @@ export function ProjectDetail() {
       <section className="py-20">
         <div className="container">
           <div className="aspect-[1.8] overflow-hidden bg-[#d4d4ce]">
-            <img
+            <ResponsiveImage
               src={project.image}
               alt={project.name}
+              width={1200}
+              height={667}
+              priority
+              mobileSizes="(max-width: 767px) 94vw, 100vw"
+              desktopSizes="(min-width: 768px) 90vw, 1200px"
               className="h-full w-full object-cover"
             />
           </div>
@@ -252,9 +262,13 @@ export function ProductsPage() {
               className="card-hover group border border-black/15 bg-[#deded8] p-5"
             >
               <div className="aspect-square overflow-hidden bg-[#d4d4ce]">
-                <img
+                <ResponsiveImage
                   src={product.image}
                   alt={product.name}
+                  width={600}
+                  height={600}
+                  mobileSizes="(max-width: 767px) 84vw, 100vw"
+                  desktopSizes="(min-width: 768px) 30vw, 100vw"
                   className="h-full w-full object-cover opacity-90 mix-blend-multiply transition duration-700 group-hover:scale-105 group-hover:opacity-90"
                 />
               </div>
@@ -293,9 +307,14 @@ export function ProductDetail() {
         <div className="container">
           <div className="grid gap-10 md:grid-cols-[1.2fr_.8fr] md:items-center">
             <div className="aspect-square max-w-xl overflow-hidden bg-[#d4d4ce]">
-              <img
+              <ResponsiveImage
                 src={product.image}
                 alt={product.name}
+                width={800}
+                height={800}
+                priority
+                mobileSizes="(max-width: 767px) 92vw, 100vw"
+                desktopSizes="(min-width: 768px) 576px, 100vw"
                 className="h-full w-full object-cover opacity-90 mix-blend-multiply"
               />
             </div>
@@ -359,9 +378,13 @@ export function BlogPage() {
                 className="group"
               >
                 <div className="aspect-[1.25] overflow-hidden bg-[#d4d4ce]">
-                  <img
+                  <ResponsiveImage
                     src={post.image}
                     alt={post.title}
+                    width={625}
+                    height={500}
+                    mobileSizes="(max-width: 767px) 92vw, 100vw"
+                    desktopSizes="(min-width: 768px) 30vw, 100vw"
                     className="h-full w-full object-cover opacity-70 grayscale transition duration-700 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0"
                   />
                 </div>
@@ -397,9 +420,14 @@ export function BlogDetail() {
       <article className="py-20">
         <div className="container max-w-3xl">
           <div className="aspect-[1.7] overflow-hidden bg-[#d4d4ce]">
-            <img
+            <ResponsiveImage
               src={post.image}
               alt={post.title}
+              width={1020}
+              height={600}
+              priority
+              mobileSizes="(max-width: 767px) 94vw, 100vw"
+              desktopSizes="(min-width: 768px) 768px, 100vw"
               className="h-full w-full object-cover"
             />
           </div>

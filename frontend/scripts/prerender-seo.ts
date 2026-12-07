@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getMeta, getSeoPaths } from "../src/data/seo.ts";
@@ -72,5 +72,7 @@ for (const pathname of getSeoPaths()) {
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, createPage(pathname));
 }
+
+await copyFile(path.join(distDir, "llm.txt"), path.join(distDir, "llms.txt"));
 
 console.log(`Generated SEO metadata for ${getSeoPaths().length} routes.`);
